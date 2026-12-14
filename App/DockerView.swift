@@ -88,19 +88,6 @@ struct DockerView: View {
             }
             .disabled(model.busy != nil)
             .padding(10)
-            if let usage = model.snapshot?.usage { usageChart(usage) }
-            Table(model.items, selection: $model.selection) {
-                TableColumn("Name") { (item: DockerItem) in
-                    Text(item.name).lineLimit(1).truncationMode(.middle).help(item.name)
-                        .foregroundStyle(item.inUse ? .secondary : .primary)
-                }
-                TableColumn("Status") { (item: DockerItem) in
-                    Text(item.detail).foregroundStyle(.secondary).help(item.detail)
-                }
-                TableColumn("Size") { (item: DockerItem) in Text(item.size).monospacedDigit() }.width(90)
-                TableColumn("In use") { (item: DockerItem) in Text(item.inUse ? "Yes" : "No") }.width(50)
-            }
-            Divider()
             HStack {
                 if let busy = model.busy {
                     Busy(title: busy)
@@ -115,6 +102,19 @@ struct DockerView: View {
                     .disabled(model.selected.isEmpty || model.busy != nil)
             }
             .padding(10)
+            Divider()
+            if let usage = model.snapshot?.usage { usageChart(usage) }
+            Table(model.items, selection: $model.selection) {
+                TableColumn("Name") { (item: DockerItem) in
+                    Text(item.name).lineLimit(1).truncationMode(.middle).help(item.name)
+                        .foregroundStyle(item.inUse ? .secondary : .primary)
+                }
+                TableColumn("Status") { (item: DockerItem) in
+                    Text(item.detail).foregroundStyle(.secondary).help(item.detail)
+                }
+                TableColumn("Size") { (item: DockerItem) in Text(item.size).monospacedDigit() }.width(90)
+                TableColumn("In use") { (item: DockerItem) in Text(item.inUse ? "Yes" : "No") }.width(50)
+            }
         }
         .task { if model.snapshot == nil { model.load() } }
         .confirmationDialog(

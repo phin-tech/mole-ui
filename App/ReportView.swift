@@ -59,6 +59,8 @@ struct ReportView: View {
                     Button("Preview", action: model.preview).buttonStyle(.borderedProminent)
                 }
             } else {
+                footer
+                Divider()
                 List {
                     if !model.report.summary.isEmpty {
                         Section("Summary") {
@@ -80,8 +82,6 @@ struct ReportView: View {
                         }
                     }
                 }
-                Divider()
-                footer
             }
         }
         .confirmationDialog(

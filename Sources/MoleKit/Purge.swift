@@ -9,6 +9,23 @@ public struct PurgeCandidate: Equatable, Identifiable {
     public let isRecent: Bool
 }
 
+/// How far a scan has got. Mole reports little until each pass ends.
+public struct PurgeProgress: Equatable, Sendable {
+    /// 1 finds what Mole would tick by default; 2 lists everything.
+    public var pass = 1
+    /// Folders Mole has said it could not read.
+    public var unreadable = 0
+    /// Known once the first pass ends.
+    public var suggested: Int?
+    public var suggestedBytes: Double = 0
+
+    public init() {}
+
+    static func unreadableCount(in text: String) -> Int {
+        text.components(separatedBy: "Could not inspect ").count - 1
+    }
+}
+
 /// Drives `mo purge`'s menu, the only way Mole lets you choose folders.
 public enum PurgeDriver {
     private static let down = "\u{1B}[B"
@@ -41,13 +58,30 @@ public enum PurgeDriver {
     }
 
     /// Every artifact in menu order, including recently used ones. Changes nothing.
-    public static func scan(mo: String? = nil) async throws -> [PurgeCandidate] {
+    public static func scan(
+        mo: String? = nil, onProgress: @escaping @Sendable (PurgeProgress) -> Void = { _ in }
+    ) async throws -> [PurgeCandidate] {
+        var progress = PurgeProgress()
+        onProgress(progress)
+        let report: (String) -> Void = { text in
+            let count = PurgeProgress.unreadableCount(in: text)
+            guard count > progress.unreadable else { return }
+            progress.unreadable = count
+            onProgress(progress)
+        }
         // Unattended, Mole lists only what it ticks by default. With the menu and
         // "select all" it lists everything. The difference is the recent ones.
         // One after the other: concurrent purges share Mole's scratch files.
-        let unattended = try await output(of: MoleProcess(["purge", "--dry-run"], mo: mo), answering: false)
-        let full = try await output(of: MoleProcess(["purge", "--dry-run"], mo: mo, usesTerminal: true), answering: true)
-        let ticked = Set(PurgePreview.parse(unattended).map(\.path))
+        let unattended = try await output(
+            of: MoleProcess(["purge", "--dry-run"], mo: mo), answering: false, onText: report)
+        let found = PurgePreview.parse(unattended)
+        progress.pass = 2
+        progress.suggested = found.count
+        progress.suggestedBytes = found.reduce(0) { $0 + (SizeText.bytes(in: $1.size) ?? 0) }
+        onProgress(progress)
+        let full = try await output(
+            of: MoleProcess(["purge", "--dry-run"], mo: mo, usesTerminal: true), answering: true, onText: report)
+        let ticked = Set(found.map(\.path))
         let all = PurgePreview.parse(full)
         guard !all.isEmpty || unattended.contains("No artifacts") else {
             throw MoleError("Could not read Mole's purge list.\n" + String(ANSI.strip(full).suffix(600)))
@@ -58,7 +92,9 @@ public enum PurgeDriver {
     }
 
     /// Mole exits non-zero when it skipped something, so the status is not checked.
-    private static func output(of process: MoleProcess, answering: Bool) async throws -> String {
+    private static func output(
+        of process: MoleProcess, answering: Bool, onText: (String) -> Void
+    ) async throws -> String {
         let stream = try process.start()
         if !answering { process.closeInput() }
         return try await withTaskCancellationHandler {
@@ -66,6 +102,7 @@ public enum PurgeDriver {
             var stage = 0
             for await chunk in stream {
                 data.append(chunk)
+                if stage == 0 { onText(String(decoding: data, as: UTF8.self)) }
                 guard answering, stage < 2 else { continue }
                 let text = String(decoding: data, as: UTF8.self)
                 if stage == 0, text.contains("Q Quit") {

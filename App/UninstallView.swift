@@ -7,6 +7,7 @@ final class UninstallModel {
     var selection: Set<InstalledApp.ID> = []
     var search = ""
     var busy: String?
+    var busySince = Date.now
     var error: String?
     /// Set once a preview has been verified against these exact apps.
     var pending: (apps: [InstalledApp], preview: String)?
@@ -64,6 +65,7 @@ final class UninstallModel {
     private func work(_ title: String, _ body: @escaping () async throws -> Void) {
         guard busy == nil else { return }
         busy = title
+        busySince = .now
         error = nil
         task = Task {
             do { try await body() }
@@ -80,18 +82,6 @@ struct UninstallView: View {
     var body: some View {
         VStack(spacing: 0) {
             ErrorBanner(message: model.error)
-            Table(model.visible, selection: $model.selection) {
-                TableColumn("Application") { (app: InstalledApp) in
-                    HStack {
-                        Image(nsImage: NSWorkspace.shared.icon(forFile: app.path)).resizable().frame(width: 20, height: 20)
-                        Text(app.name)
-                    }
-                }
-                TableColumn("Size") { (row: InstalledApp) in Text(row.size) }.width(130)
-                TableColumn("Source") { (row: InstalledApp) in Text(row.source) }.width(90)
-                TableColumn("Location") { (row: InstalledApp) in Text(row.path).foregroundStyle(.secondary).help(row.path) }
-            }
-            Divider()
             HStack {
                 if let busy = model.busy {
                     Busy(title: busy, cancel: busy == "Uninstalling…" ? nil : { model.cancel() })
@@ -105,6 +95,25 @@ struct UninstallView: View {
                     .disabled(model.selection.isEmpty || model.busy != nil)
             }
             .padding(10)
+            Divider()
+            // The first scan has nothing to show yet, so say so in the middle.
+            if let busy = model.busy, model.apps.isEmpty {
+                ScanningView(title: busy, started: model.busySince) {
+                    Text("Mole measures every app. The first time can take a minute.")
+                }
+            } else {
+            Table(model.visible, selection: $model.selection) {
+                TableColumn("Application") { (app: InstalledApp) in
+                    HStack {
+                        Image(nsImage: NSWorkspace.shared.icon(forFile: app.path)).resizable().frame(width: 20, height: 20)
+                        Text(app.name)
+                    }
+                }
+                TableColumn("Size") { (row: InstalledApp) in Text(row.size) }.width(130)
+                TableColumn("Source") { (row: InstalledApp) in Text(row.source) }.width(90)
+                TableColumn("Location") { (row: InstalledApp) in Text(row.path).foregroundStyle(.secondary).help(row.path) }
+            }
+            }
         }
         .searchable(text: $model.search)
         .task { if model.apps.isEmpty { model.load() } }

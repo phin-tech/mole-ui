@@ -94,3 +94,23 @@ struct Busy: View {
         .padding(8)
     }
 }
+
+/// Fills the main area during a long scan, so it is obvious something is happening.
+struct ScanningView<Detail: View>: View {
+    let title: String
+    let started: Date
+    @ViewBuilder var detail: Detail
+
+    var body: some View {
+        VStack(spacing: 14) {
+            ProgressView().controlSize(.large)
+            Text(title).font(.title3.weight(.semibold))
+            Text(started, style: .timer).font(.title2).monospacedDigit().foregroundStyle(.secondary)
+            detail
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}

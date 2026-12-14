@@ -8,6 +8,9 @@ final class PurgeModel {
     var busy: String?
     var error: String?
     var log: String?
+    /// Set while scanning.
+    var progress: PurgeProgress?
+    var scanStarted = Date.now
     /// True once Mole has been told to delete; cancelling is no longer possible.
     var committed = false
     private var task: Task<Void, Never>?
@@ -24,10 +27,14 @@ final class PurgeModel {
     }
 
     func scan() {
-        work("Scanning projects twice… this can take a couple of minutes.") {
+        work("Scanning…") {
+            self.scanStarted = .now
+            defer { self.progress = nil }
             self.log = nil
             self.items = nil
-            self.items = try await PurgeDriver.scan()
+            self.items = try await PurgeDriver.scan { progress in
+                Task { @MainActor in if self.busy != nil { self.progress = progress } }
+            }
             self.selection = self.suggested
         }
     }
@@ -75,7 +82,11 @@ struct PurgeView: View {
     var body: some View {
         VStack(spacing: 0) {
             ErrorBanner(message: model.error)
-            if let log = model.log {
+            footer
+            Divider()
+            if let progress = model.progress {
+                scanning(progress)
+            } else if let log = model.log {
                 LogView(text: log)
             } else if let items = model.items, !items.isEmpty {
                 List {
@@ -97,8 +108,6 @@ struct PurgeView: View {
                     description: Text("node_modules, target, build and the like. You choose which folders go."))
                     .frame(maxHeight: .infinity)
             }
-            Divider()
-            footer
         }
         .confirmationDialog("Permanently delete \(model.selection.count) folders (\(bytes(model.selectedBytes)))?",
                             isPresented: $confirming) {
@@ -106,6 +115,24 @@ struct PurgeView: View {
         } message: {
             Text("This does not use the Trash."
                  + (model.selectedCloud > 0 ? " \(model.selectedCloud) are cloud-synced and may disappear from your other devices." : ""))
+        }
+    }
+
+    private func scanning(_ progress: PurgeProgress) -> some View {
+        ScanningView(
+            title: progress.pass == 1 ? "Pass 1 of 2: finding old build folders" : "Pass 2 of 2: listing everything, including recent ones",
+            started: model.scanStarted
+        ) {
+            VStack(spacing: 6) {
+                Text("Mole goes through your project folders twice. This usually takes a couple of minutes.")
+                if let suggested = progress.suggested {
+                    Text("First pass found \(suggested) folders to suggest, \(bytes(progress.suggestedBytes)).")
+                        .foregroundStyle(.primary)
+                }
+                if progress.unreadable > 0 {
+                    Text("\(progress.unreadable) folders could not be read and will be kept.")
+                }
+            }
         }
     }
 

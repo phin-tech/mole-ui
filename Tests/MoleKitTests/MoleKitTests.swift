@@ -195,3 +195,10 @@ final class StallTests: XCTestCase {
         XCTAssertLessThan(Date().timeIntervalSince(started), 15)
     }
 }
+
+final class ProgressTests: XCTestCase {
+    func testUnreadableFoldersAreCounted() {
+        XCTAssertEqual(PurgeProgress.unreadableCount(in: "Purge\n◎ Could not inspect a; kept\n◎ Could not inspect b; kept\n"), 2)
+        XCTAssertEqual(PurgeProgress.unreadableCount(in: "Purge\n"), 0)
+    }
+}

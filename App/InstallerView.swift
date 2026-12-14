@@ -9,12 +9,17 @@ final class InstallerModel {
     var error: String?
     var log: String?
     var committed = false
+    var scanning = false
+    var scanStarted = Date.now
     private var task: Task<Void, Never>?
 
     func cancel() { task?.cancel() }
 
     func scan() {
-        work("Looking for installers…") {
+        work("Scanning…") {
+            self.scanStarted = .now
+            self.scanning = true
+            defer { self.scanning = false }
             self.files = try await InstallerDriver.scan()
             self.selection = []
             self.log = nil
@@ -61,7 +66,30 @@ struct InstallerView: View {
     var body: some View {
         VStack(spacing: 0) {
             ErrorBanner(message: model.error)
-            if let log = model.log {
+            HStack {
+                if let busy = model.busy {
+                    Busy(title: busy, cancel: model.committed ? nil : { model.cancel() })
+                } else if let files = model.files {
+                    Text("\(model.selection.count) of \(files.count) selected").foregroundStyle(.secondary)
+                }
+                Spacer()
+                Group {
+                    Button("Scan", action: model.scan)
+                    Button("Select All") { model.selection = Set((model.files ?? []).indices) }
+                        .disabled(model.files?.isEmpty != false)
+                    Button("Move to Trash…") { confirming = true }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(model.selection.isEmpty)
+                }
+                .disabled(model.busy != nil)
+            }
+            .padding(10)
+            Divider()
+            if model.scanning {
+                ScanningView(title: "Looking for installers", started: model.scanStarted) {
+                    Text("Checking Desktop, Downloads, Homebrew, iCloud and the other usual places.")
+                }
+            } else if let log = model.log {
                 LogView(text: log)
             } else if let files = model.files, !files.isEmpty {
                 List(Array(files.enumerated()), id: \.offset) { index, file in
@@ -83,25 +111,6 @@ struct InstallerView: View {
                     description: Text(".dmg, .pkg, .iso, .xip and .zip files in the usual places."))
                     .frame(maxHeight: .infinity)
             }
-            Divider()
-            HStack {
-                if let busy = model.busy {
-                    Busy(title: busy, cancel: model.committed ? nil : { model.cancel() })
-                } else if let files = model.files {
-                    Text("\(model.selection.count) of \(files.count) selected").foregroundStyle(.secondary)
-                }
-                Spacer()
-                Group {
-                    Button("Scan", action: model.scan)
-                    Button("Select All") { model.selection = Set((model.files ?? []).indices) }
-                        .disabled(model.files?.isEmpty != false)
-                    Button("Move to Trash…") { confirming = true }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(model.selection.isEmpty)
-                }
-                .disabled(model.busy != nil)
-            }
-            .padding(10)
         }
         .confirmationDialog("Move \(model.selection.count) installers to the Trash?", isPresented: $confirming) {
             Button("Move to Trash", role: .destructive, action: model.remove)
