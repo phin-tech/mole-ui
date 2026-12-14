@@ -1,0 +1,29 @@
+{
+  "scan_status": "partial",
+  "path": "/",
+  "overview": true,
+  "entries": [
+    {
+      "scan_status": "partial",
+      "name": "Home",
+      "path": "/Users/test",
+      "size": 61281619673,
+      "is_dir": true
+    },
+    {
+      "scan_status": "partial",
+      "name": "User Library",
+      "path": "/Users/test/Library",
+      "size": 57180999680,
+      "is_dir": true
+    },
+    {
+      "scan_status": "complete",
+      "name": "Applications",
+      "path": "/Applications",
+      "size": 29078659072,
+      "is_dir": true
+    }
+  ],
+  "total_size": 185132240601
+}

@@ -1,0 +1,35 @@
+name: MoleUI
+options:
+  bundleIdPrefix: tech.phin
+  deploymentTarget:
+    macOS: "14.0"
+packages:
+  MoleKit:
+    path: .
+targets:
+  MoleUI:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - package: MoleKit
+        product: MoleKit
+    scheme: {}
+    # xcodegen writes this; the hardened runtime needs it for mo's "ask Finder to trash it" fallback.
+    entitlements:
+      path: Generated/MoleUI.entitlements
+      properties:
+        com.apple.security.automation.apple-events: true
+    settings:
+      base:
+        PRODUCT_NAME: Mole UI
+        PRODUCT_MODULE_NAME: MoleUI
+        PRODUCT_BUNDLE_IDENTIFIER: tech.phin.mole-ui
+        MARKETING_VERSION: "0.1.0-beta.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: YES
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: Mole asks Finder to move items to the Trash.

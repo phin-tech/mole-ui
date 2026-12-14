@@ -1,0 +1,22 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v0.4.1
+_src_path: /Users/sphinizy/src/github.com/phin-tech/apple-template
+app_name: Mole UI
+app_slug: mole-ui
+app_store: false
+build_settings: ''
+bundle_id: tech.phin.mole-ui
+bundle_prefix: tech.phin
+description: A Mac app for the Mole cleanup CLI
+devices: false
+downloads: false
+github_owner: phin-tech
+github_releases: true
+github_repo: phin-tech/mole-ui
+homebrew_tap: ''
+install_on_macs: false
+op_item: op://Development/lc6wrq7lltjd47uue26cdxttzu
+scheme: MoleUI
+scope: release
+several_apps: false
+team_id: J35P7AJDN7

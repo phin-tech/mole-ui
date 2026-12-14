@@ -1,0 +1,49 @@
+{
+  "scan_status": "complete",
+  "path": "/Users/test/src/github.com/org/repo",
+  "overview": false,
+  "entries": [
+    {
+      "scan_status": "complete",
+      "name": "target",
+      "path": "/Users/test/src/github.com/org/repo/target",
+      "size": 29941325824,
+      "is_dir": true,
+      "cleanable": true
+    },
+    {
+      "scan_status": "complete",
+      "name": "build",
+      "path": "/Users/test/src/github.com/org/repo/build",
+      "size": 384729088,
+      "is_dir": true,
+      "cleanable": true
+    },
+    {
+      "scan_status": "complete",
+      "name": ".git",
+      "path": "/Users/test/src/github.com/org/repo/.git",
+      "size": 42979328,
+      "is_dir": true
+    }
+  ],
+  "large_files": [
+    {
+      "name": "logo-phintech.png",
+      "path": "/Users/test/src/github.com/org/repo/packaging/logo-phintech.png",
+      "size": 1545330
+    },
+    {
+      "name": "logo.png",
+      "path": "/Users/test/src/github.com/org/repo/packaging/logo.png",
+      "size": 1545330
+    },
+    {
+      "name": "AppIcon.icns",
+      "path": "/Users/test/src/github.com/org/repo/packaging/AppIcon.icns",
+      "size": 1263077
+    }
+  ],
+  "total_size": 30416385722,
+  "total_files": 230
+}

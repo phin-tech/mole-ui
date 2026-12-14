@@ -1,0 +1,22 @@
+# What app-release (`just ship` and friends) knows about Mole UI. Every key: src/app_release/config.py
+# in https://git.phin.tech/sam/app-release. Top-level keys go before the tables.
+app = "Mole UI"
+scheme = "MoleUI"
+bundle_id = "tech.phin.mole-ui"
+repo = "phin-tech/mole-ui"
+description = "A Mac app for the Mole cleanup CLI"
+team_id = "J35P7AJDN7"
+op_item = "op://Development/lc6wrq7lltjd47uue26cdxttzu"
+
+# Signing and notarization secrets: the Infisical project the other Phin Tech apps release from. `infisical login` first.
+[secrets]
+provider = "infisical"
+project = "ab5ef8f1-af05-4d58-875d-f0e28832d026"
+environment = "prod"
+
+# No [downloads] or [homebrew] on purpose: releases are GitHub only for now.
+
+# `just notes patch` drafts release notes with a cheap model on OpenRouter. Its key is openrouter_api_key in the secrets
+# store unless this says otherwise (another field, or an op:// reference to any item); OPENROUTER_API_KEY overrides both.
+# [notes]
+# api_key = "op://Private/OpenRouter API Key/credential"
