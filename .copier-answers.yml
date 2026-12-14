@@ -1,6 +1,6 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
 _commit: v0.4.1
-_src_path: /Users/sphinizy/src/github.com/phin-tech/apple-template
+_src_path: git@git.phin.tech:sam/apple-template.git
 app_name: Mole UI
 app_slug: mole-ui
 app_store: false
